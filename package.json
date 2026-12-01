@@ -1,0 +1,12 @@
+{
+  "name": "@minsol06/pkg-2544388oss",
+  "version": "1.0.0",
+  "description": "Week 9 GitHub Packages sample",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"OK\" && exit 0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
