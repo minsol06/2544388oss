@@ -1,0 +1,36 @@
+name: Feature Flags and AB Test
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "feature_flags.py"
+      - "FEATURE_ROLLOUT_CONFIG.md"
+      - ".github/workflows/feature-flags-ab.yml"
+  workflow_dispatch:
+
+jobs:
+  run-flags-and-ab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Feature Flag and A/B test simulation
+        env:
+          FF_NEW_DASHBOARD_UI: "true"
+          FF_BETA_EXPORT_CSV: "false"
+          FF_AI_ASSISTANT_PANEL: "true"
+          FF_TARGET_USERS: "minsol06,qa_tester_01"
+        run: |
+          python feature_flags.py
+
+      - name: Upload experiment log artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ab-test-experiment-logs
+          path: experiment-logs/
