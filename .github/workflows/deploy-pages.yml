@@ -1,0 +1,70 @@
+name: Deploy Pages and PR Preview
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build static preview site
+        run: |
+          mkdir -p _site
+          cat << 'EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="ko">
+          <head>
+            <meta charset="UTF-8" />
+            <title>2544388oss Multi-Platform Deployment</title>
+          </head>
+          <body>
+            <h1>2544388oss Deployment Preview</h1>
+            <p>Branch/Ref: ${{ github.ref }}</p>
+            <p>SHA: ${{ github.sha }}</p>
+          </body>
+          </html>
+          EOF
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Post PR preview summary
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const url = `https://minsol06.github.io/2544388oss/`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `### PR Preview Ready\n- Commit: \`${context.sha.slice(0, 7)}\`\n- Target Pages URL: ${url}`
+            });
+
+  deploy-pages:
+    needs: build-preview
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
