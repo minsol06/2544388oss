@@ -1,0 +1,31 @@
+name: Lean Startup Experiment
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "lean_experiment.py"
+      - "LEAN_EXPERIMENT_REPORT.md"
+      - ".github/workflows/lean-experiment.yml"
+  workflow_dispatch:
+
+jobs:
+  run-lean-experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run persona feedback and 2-week A/B simulation
+        run: |
+          python lean_experiment.py
+
+      - name: Upload experiment data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-experiment-artifacts
+          path: experiment-data/
